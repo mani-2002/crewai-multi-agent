@@ -1,30 +1,33 @@
-from crewai import Agent
+import os
+from dotenv import load_dotenv
+from crewai import Agent, LLM
 from tools import yt_tool
 
+load_dotenv()
+
+llm = LLM(
+    model="groq/openai/gpt-oss-120b",
+    api_key=os.getenv("GROQ_API_KEY"),
+    temperature=0.7
+)
+
 blog_researcher = Agent(
-    role = 'Blog researcher from youtube videos',
-    goal = 'get the relevant video content for the topic {topic} from yt channel',
-    verbose = True,
-    memory = True,
-    backstory = (
-        'Expert in understanding videos in ai data science, machine learning and gen ai and providing suggestion'
-    ),
-    tools = [yt_tool],
-    llm = llm,
-    allow_delegation = True
+    role="Blog Researcher",
+    goal="Find relevant YouTube video content about {topic}",
+    backstory="An expert in AI, Data Science, ML and GenAI video research.",
+    verbose=True,
+    memory=False,
+    tools=[yt_tool],
+    llm=llm,
+    allow_delegation=False
 )
 
 blog_writer = Agent(
-    role = 'Writer',
-    goal = 'narrate compelling tech stories about the video {topic}',
-    verbose = True,
-    memory = True,
-    backstory = (
-        "with a flair for simplifying complex topics, you craft"
-        "engaging narratives that captivate and educate, bringing new"
-        "discoveries to light in an accessible manner"
-    ),
-    tools = [yt_tool],
-    llm = llm
-    allow_delegation = False
+    role="Blog Writer",
+    goal="Write an engaging tech blog about {topic}",
+    backstory="An expert tech writer who simplifies complex topics.",
+    verbose=True,
+    memory=False,
+    llm=llm,
+    allow_delegation=False
 )
